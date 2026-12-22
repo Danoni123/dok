@@ -81,6 +81,21 @@
 
 При первом запуске с пустой базой автоматически выполняется синхронизация каталога с официальным порталом (около 500 документов по 8 разделам) и синхронизация шаблонов CC0. Дальше синхронизация идёт по расписанию (по умолчанию каждые 6 часов) и может запускаться вручную из `/admin`.
 
+### Деплой на Render
+
+В репозитории есть `Dockerfile` и `render.yaml`. Вариант 1 — **Blueprint**: Render Dashboard → **New → Blueprint** → выбрать репозиторий; база и сервис создадутся и свяжутся автоматически, останется задать `ADMIN_EMAIL` и `ADMIN_PASSWORD`.
+
+Вариант 2 — **вручную**: Web Service с `Language: Docker`, `Root Directory` пустой, `Dockerfile Path: ./Dockerfile`, Build Command и Start Command не заполняются. Затем в **Environment** сервиса добавить:
+
+| Ключ | Значение |
+|---|---|
+| `DATABASE_URL` | Internal Database URL из созданной базы Render (или отдельные `DB_HOST`, `DB_PORT=5432`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DB_PARAMS=?sslmode=require`) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Учётная запись администратора |
+| `COOKIE_SECURE` | `true` |
+| `OCR_ENABLED` | `false` (на Linux OCR Apple Vision недоступен) |
+
+`SERVER_PORT` задавать не нужно: Render передаёт порт в `PORT`, а `Dockerfile` подставляет его в `--server.port`. Без `DATABASE_URL` и `DB_HOST` приложение пытается подключиться к `localhost:5432` и завершается с ошибкой `Connection to localhost:5432 refused`.
+
 ---
 
 ## Переменные окружения
@@ -89,6 +104,7 @@
 
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
+| `DATABASE_URL` | — | Альтернатива `DB_*`: одна строка подключения `postgresql://user:pass@host:port/db` (например, Internal Database URL из Render). Используется, только если не задан `DB_HOST` |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `documentru` | Параметры подключения к PostgreSQL |
 | `DB_HOST`, `DB_PORT` | `localhost`, `5432` | Хост и порт БД |
 | `SERVER_PORT` | `8081` | Порт backend |
