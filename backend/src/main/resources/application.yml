@@ -1,0 +1,76 @@
+spring:
+  application:
+    name: documentru
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:documentru}
+    username: ${POSTGRES_USER:documentru}
+    password: ${POSTGRES_PASSWORD:documentru}
+    hikari:
+      maximum-pool-size: 12
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 30
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 30MB
+
+server:
+  address: 0.0.0.0
+  port: ${SERVER_PORT:8081}
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/css,application/javascript,text/plain
+  servlet:
+    session:
+      timeout: 7d
+      cookie:
+        name: DOCUMENTRU_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+app:
+  frontend-dir: ${FRONTEND_DIST:../frontend/dist}
+  cookie-secure: ${COOKIE_SECURE:false}
+  admin-email: ${ADMIN_EMAIL:}
+  admin-password: ${ADMIN_PASSWORD:}
+  sync:
+    interval-ms: ${SYNC_INTERVAL_MS:21600000}
+    initial-delay-ms: ${SYNC_INITIAL_DELAY_MS:20000}
+  pravo:
+    base-url: ${PRAVO_API_BASE:http://publication.pravo.gov.ru}
+    timeout-seconds: 30
+  templates:
+    repo-raw-base: https://raw.githubusercontent.com/capysta2016/samozanyaty-docs-templates/main
+  ocr:
+    enabled: ${OCR_ENABLED:true}
+    binary: ${OCR_BINARY:}
+    max-pages: ${OCR_MAX_PAGES:8}
+    timeout-seconds: ${OCR_TIMEOUT_SECONDS:180}
+    max-chars: 200000
+
+logging:
+  level:
+    root: INFO
+    ru.gosdokrf.documentru: INFO
+    org.hibernate.SQL: WARN
+    org.apache.pdfbox: ERROR
+    org.apache.fontbox: ERROR
