@@ -1,0 +1,49 @@
+# Render Blueprint для «Документ.ru»
+# Создаёт PostgreSQL и веб-сервис (Docker) и связывает их переменными окружения.
+# Применить: Render Dashboard → Blueprints → New Blueprint Instance → указать репозиторий.
+# ADMIN_EMAIL и ADMIN_PASSWORD задаются вручную в дашборде (sync: false).
+
+databases:
+  - name: documentru-db
+    databaseName: documentru
+    user: documentru
+    plan: free
+
+services:
+  - type: web
+    name: documentru
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: documentru-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: documentru-db
+          property: port
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: documentru-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: documentru-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: documentru-db
+          property: password
+      - key: DB_PARAMS
+        value: "?sslmode=require"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: OCR_ENABLED
+        value: "false"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

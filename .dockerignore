@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.git
+.github
+.DS_Store
+*.log
+README.md
+start.sh
+scripts
+backend/target
+backend/tools
+frontend/node_modules
+frontend/dist
+frontend/tsconfig.tsbuildinfo

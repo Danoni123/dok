@@ -6,7 +6,7 @@ spring:
       - optional:file:./.env[.properties]
       - optional:file:../.env[.properties]
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:documentru}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:documentru}${DB_PARAMS:}
     username: ${POSTGRES_USER:documentru}
     password: ${POSTGRES_PASSWORD:documentru}
     hikari:
